@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Install Firefox (fixed)
+Comment=Install Mozilla Firefox + linuxd stability fixes
+GenericName=Application Installer
+Exec=/usr/local/bin/install-firefox
+Icon=firefox-fix
+Type=Application
+StartupNotify=true
+StartupWMClass=firefox-fix
+Categories=Network;WebBrowser;
+Keywords=firefox;browser;install;

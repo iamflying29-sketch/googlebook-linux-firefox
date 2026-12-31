@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>firefox-fix.desktop</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Install Firefox (fixed)</name>
+  <summary>Install Mozilla Firefox and linuxd stability fixes</summary>
+  <description>
+    <p>Reinstalls Mozilla Firefox (release channel) from Mozilla's apt repository and applies the linuxd stability fixes: MOZ_SHM_NO_SEALS, software rendering, and internal updater disabled (updates arrive via apt).</p>
+  </description>
+  <launchable type="desktop-id">firefox-fix.desktop</launchable>
+  <icon type="stock">firefox-fix</icon>
+  <categories>
+    <category>Network</category>
+    <category>WebBrowser</category>
+  </categories>
+  <provides>
+    <binary>install-firefox</binary>
+  </provides>
+</component>

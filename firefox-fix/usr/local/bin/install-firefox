@@ -1,0 +1,2 @@
+#!/bin/bash
+exec foot -T "Installing Firefox" -e bash /usr/local/share/install-firefox/install-firefox.sh
