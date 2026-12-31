@@ -15,8 +15,8 @@ that Downloads is an Android storage mount that cannot store Linux executable pe
 its execute bit during the extraction and the move carried the broken permissions into `/opt`. Extracting the
 same tarball into a folder on the Linux filesystem itself works, because the execute bits survive there.
 
-The supported way to get an app is the Apps Lab, and its Firefox entry installs Firefox ESR, Debian's long term
-support build. ESR installed on my device, but it would not open at all.
+The Apps Lab does not offer Firefox at all, so it had to be installed by hand. Firefox ESR, Debian's long term
+support build, went in through the system's own installer, but it would not open on my device.
 
 Once the regular Firefox did install through the system's own installer, it crashed. Every tab failed right
 away, and later, installing an extension took the whole browser down.
