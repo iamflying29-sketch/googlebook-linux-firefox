@@ -34,7 +34,7 @@ Two separate causes, both specific to how the Googlebook runs Linux.
    came back after the environment restarted, because launching from the Apps Lab never opens a login shell.
    The reliable place is the linuxd appcompat environment hook,
    `/usr/local/lib/linuxd/appcompat.d/env/firefox.sh`. Files in that folder are loaded on every launch path the
-   system has: the Apps Lab entry, the Hub, the file and URL handlers, and interactive shells.
+   system has: the Apps Lab entry, the file and URL handlers, and interactive shells.
 
 2. **The emulated GPU crashes the whole browser.** Linux on the Googlebook draws through an emulated GPU, and
    Firefox's hardware acceleration paths crash against it. A `user.js` preferences file switches Firefox to
@@ -79,9 +79,9 @@ of the work:
 4. The icon must be a pixmap at `/usr/share/pixmaps/<package>.png` with `Icon=<package>`.
 
 After the install, the Apps Lab generates a small bridge app for the package automatically, and the entry's
-menu has a "Launcher icon" item that puts it into the app drawer, from where it can be dragged to the home
-screen. Fabricating the Hub's metadata files directly does not work; its exporter deletes records it does not
-know about.
+menu has a "Launcher icon" item that puts it into the App Launcher, from where it can be dragged to the home
+screen. Fabricating the Apps Lab's metadata files directly does not work; its exporter deletes records it does
+not know about.
 
 ## What happens after updates
 
@@ -99,11 +99,12 @@ You need a Googlebook's Linux Terminal and passwordless `sudo`, which is how the
 
 ```
 bash install-firefox.sh
+bash build-deb.sh                                 # optional, builds the Apps Lab package
 sudo linuxd-deb-install firefox-fix_1.4_all.deb   # optional, adds the Apps Lab entry
-# or build it first: bash build-deb.sh
 ```
 
-To build the package instead of downloading it: `bash build-deb.sh` (it supplies the icon itself).
+The package is built from the source tree in this repository: `bash build-deb.sh` copies the icon from the
+installed Firefox, or makes a simple icon if Firefox is not installed yet.
 
 ## Files
 
@@ -115,7 +116,7 @@ To build the package instead of downloading it: `bash build-deb.sh` (it supplies
 | `firefox-fix/usr/local/share/install-firefox/install-firefox.sh` | The copy of the installer the package installs |
 | `firefox-fix/usr/share/applications/firefox-fix.desktop` | The desktop entry |
 | `firefox-fix/usr/share/metainfo/firefox-fix.metainfo.xml` | The AppStream metadata |
-| `firefox-fix/usr/share/pixmaps/firefox-fix.png` | The icon |
+| `firefox-fix/usr/share/pixmaps/firefox-fix.png` | The icon. Created by `build-deb.sh` at build time, not stored in the repository |
 | `firefox-fix/DEBIAN/control` | The package metadata |
 | `build-deb.sh` | Builds the `.deb`, supplying the icon at build time |
 
