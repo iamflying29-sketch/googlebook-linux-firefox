@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build firefox-fix_1.4_all.deb from the firefox-fix/ source tree.
+# Build firefox-fix_1.5_all.deb from the firefox-fix/ source tree.
 # The tile icon is copied from the installed Firefox package (or a generated
 # fallback) at build time, so no binary image lives in this repository.
 set -e
@@ -30,6 +30,6 @@ png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',W,H,8,6,0,0,0))+ch
 open(sys.argv[1],'wb').write(png)
 PY
 fi
-dpkg-deb --root-owner-group --build "$B" firefox-fix_1.4_all.deb
+dpkg-deb --root-owner-group --build "$B" firefox-fix_1.5_all.deb
 rm -rf "$B"
-echo "Built firefox-fix_1.4_all.deb"
+echo "Built firefox-fix_1.5_all.deb"

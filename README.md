@@ -21,6 +21,10 @@ support build, went in through the system's own installer, but it would not open
 Once the regular Firefox did install through the system's own installer, it crashed. Every tab failed right
 away, and later, installing an extension took the whole browser down.
 
+Months later a third crash appeared. With a video playing in a private window, the moment the video finished
+and I pressed the back button, the entire browser closed. Crash dumps showed a null pointer dereference in a
+content process every time, always exactly when playback ended.
+
 ## The causes
 
 Two separate causes, both specific to how the Googlebook runs Linux.
@@ -41,6 +45,14 @@ Two separate causes, both specific to how the Googlebook runs Linux.
    software rendering and turns off its internal updater, which would otherwise try to write into the read-only
    application directory.
 
+3. **The legacy audio backend crashes when media ends.** Videos play their sound through a PulseAudio socket
+   the virtual machine provides. Firefox's legacy C backend for PulseAudio can dereference a stream that no
+   longer exists when a video finishes and the audio stream is torn down, which kills the content process.
+   When the content processes die, the browser windows go with them. Muted videos never crashed once in
+   testing, while unmuted playback reproduced the crash exactly at the end of the video, which is what pointed
+   at the audio pipeline. The fix is one preference, `media.cubeb.backend` set to `pulse-rust`, which moves
+   audio to the modern Rust implementation of the same backend.
+
 ## How the fix works
 
 `install-firefox.sh` does the whole job in one run:
@@ -55,6 +67,12 @@ Two separate causes, both specific to how the Googlebook runs Linux.
    it re-applies every fix and prints a warning instead of failing silently.
 5. Pins the package with `apt-mark hold`, so a future Firefox version cannot introduce a new crash mode without
    me noticing. Unpin with `sudo apt-mark unhold firefox` when a new version is wanted.
+6. Installs the crash capture net: a small watcher called `crashwatch` that runs for the whole session and
+   analyzes every new crash dump into `~/firefox-crash-log.txt`, together with `crashnet-verify`, a self
+   healing script that repairs the watcher, the preferences and the crash dump settings every time it runs.
+   The verify script is hooked into the shell startup files and the desktop autostart folder, so anything an
+   update wipes is put back by the next trigger. Because the watcher only reads the dump files Firefox itself
+   writes, no launch path can bypass it, whether Firefox starts from the Apps Lab, a terminal or a file.
 
 The script is safe to run more than once.
 
@@ -65,7 +83,7 @@ The "Install Firefox (fixed)" entry in the Apps Lab's installed list is a normal
 AppStream metadata, the icon and the installer script, and it is installed through the system's own installer:
 
 ```
-sudo linuxd-deb-install firefox-fix_1.4_all.deb
+sudo linuxd-deb-install firefox-fix_1.5_all.deb
 ```
 
 Four details have to line up before the Apps Lab will list a package like this, and getting them right was most
@@ -90,7 +108,8 @@ not know about.
 | `apt upgrade` | Firefox is pinned with `apt-mark hold`, so it is skipped until I choose to update it. |
 | GooglebookOS or linuxd update | If it removes the environment hook, the next shell recreates it and the fix keeps working. |
 | A new Firefox profile | The `~/.bashrc` block copies the stability preferences into it automatically. |
-| A new crash mode | The shell warns at the next login and re-applies every fix. |
+| A new crash mode | The shell warns at the next login and re-applies every fix, and `~/firefox-crash-log.txt` already holds a full analysis of the dump. |
+| Any update wiping part of the capture net | `crashnet-verify` rebuilds it from the next shell, autostart or watcher trigger. |
 | Full Linux reset | Everything inside the environment is gone. Keep a copy of this repository (or the built `.deb`) in Android Documents, which survives the reset, then run `install-firefox.sh` and `sudo linuxd-deb-install` again. |
 
 ## Install it
@@ -100,7 +119,7 @@ You need a Googlebook's Linux Terminal and passwordless `sudo`, which is how the
 ```
 bash install-firefox.sh
 bash build-deb.sh                                 # optional, builds the Apps Lab package
-sudo linuxd-deb-install firefox-fix_1.4_all.deb   # optional, adds the Apps Lab entry
+sudo linuxd-deb-install firefox-fix_1.5_all.deb   # optional, adds the Apps Lab entry
 ```
 
 The package is built from the source tree in this repository: `bash build-deb.sh` copies the icon from the
@@ -114,6 +133,9 @@ installed Firefox, or makes a simple icon if Firefox is not installed yet.
 | `firefox-fix/` | Debian package source for the Apps Lab entry |
 | `firefox-fix/usr/local/bin/install-firefox` | The launcher's entry point, opens the installer in a terminal |
 | `firefox-fix/usr/local/share/install-firefox/install-firefox.sh` | The copy of the installer the package installs |
+| `firefox-fix/usr/local/share/install-firefox/crashwatch.sh` | The crash dump watcher |
+| `firefox-fix/usr/local/share/install-firefox/crashnet-verify.sh` | The self healing repair script for the capture net |
+| `firefox-fix/usr/local/share/install-firefox/dumpparse.py` | The minidump analyzer the watcher uses |
 | `firefox-fix/usr/share/applications/firefox-fix.desktop` | The desktop entry |
 | `firefox-fix/usr/share/metainfo/firefox-fix.metainfo.xml` | The AppStream metadata |
 | `firefox-fix/usr/share/pixmaps/firefox-fix.png` | The icon. Created by `build-deb.sh` at build time, not stored in the repository |
@@ -127,6 +149,10 @@ installed Firefox, or makes a simple icon if Firefox is not installed yet.
 - Firefox here is not a supported Mozilla target; this works because the fixes match the platform's quirks.
   If Mozilla changes how it shares memory, `MOZ_SHM_NO_SEALS` could stop being the right answer and the watcher
   will say so.
+- The audio crash fix is backed by strong evidence (null pointer crashes at media teardown, only ever with
+  sound playing) rather than a full stack trace, because this virtual machine's kernel blocks the debugging
+  interfaces that would produce one. If a crash ever happens again, the capture net records everything the
+  kernel allows, and this paragraph gets updated.
 
 ## Disclaimer and license
 
